@@ -10,7 +10,7 @@ using Oceananigans.Biogeochemistry: AbstractBiogeochemistry
 using Adapt
 import Adapt: adapt_structure, adapt
 using Oceananigans.BoundaryConditions: fill_halo_regions!, ImpenetrableBoundaryCondition
-using Oceananigans.Fields: ConstantField, ZeroField, CenterField
+using Oceananigans.Fields: ConstantField, ZeroField, CenterField, interior
 using Oceananigans.Grids: Center, znode, znodes
 using Oceananigans.Units: days
 using Oceananigans.Architectures: architecture
@@ -573,7 +573,7 @@ Arguments:
     if !inactive_cell(i, j, k, grid)
         @inbounds begin
             z      = znode(i, j, k, grid, Center(), Center(), Center())
-            Δp_bar = max(zero(FT), -z / FT(10) - FT(1)) # Applied pressure in bar, with 1 bar at the surface
+            Δp_bar = max(zero(FT), -z / FT(10)) # Applied (gauge) pressure in bar, zero at the surface
             
 	    ## compute oceanic pCO₂ using the UniversalRobustCarbonSystem solver
             CarbonSolved = UniversalRobustCarbonSystem(;
@@ -589,31 +589,13 @@ Arguments:
                 params  = solver_params,
                 )
 
-            ocean_pCO₂[i, j, k]                 = ifelse(
-                isnan(CarbonSolved.pCO₂ᵒᶜᵉ), 
-                ocean_pCO₂[i, j, k],                 
-                CarbonSolved.pCO₂ᵒᶜᵉ,
-            )
-            atmospheric_CO₂_solubility[i, j, k] = ifelse(
-                isnan(CarbonSolved.Pᵈⁱᶜₖₛₒₗₐ), 
-                atmospheric_CO₂_solubility[i, j, k],
-                CarbonSolved.Pᵈⁱᶜₖₛₒₗₐ,
-            )
-            oceanic_CO₂_solubility[i, j, k]     = ifelse(
-                isnan(CarbonSolved.Pᵈⁱᶜₖ₀),
-                oceanic_CO₂_solubility[i, j, k],
-                CarbonSolved.Pᵈⁱᶜₖ₀,
-            )
-            ocean_pH[i, j, k]                   = ifelse(
-                isnan(CarbonSolved.pH),
-                ocean_pH[i, j, k],
-                CarbonSolved.pH,
-            )
-            calcite_saturation_state[i, j, k] = ifelse(
-                isnan(CarbonSolved.ΩCᶜᵃˡ),
-                calcite_saturation_state[i, j, k],
-                CarbonSolved.ΩCᶜᵃˡ,
-            )
+            # Failures are deliberately not masked: a NaN here propagates and is reported
+            # on the host by `warn_if_carbon_system_failed`.
+            ocean_pCO₂[i, j, k]                 = CarbonSolved.pCO₂ᵒᶜᵉ
+            atmospheric_CO₂_solubility[i, j, k] = CarbonSolved.Pᵈⁱᶜₖₛₒₗₐ
+            oceanic_CO₂_solubility[i, j, k]     = CarbonSolved.Pᵈⁱᶜₖ₀
+            ocean_pH[i, j, k]                   = CarbonSolved.pH
+            calcite_saturation_state[i, j, k]   = CarbonSolved.ΩCᶜᵃˡ
         end
     else
         @inbounds begin
@@ -692,8 +674,7 @@ end
         # no element may be drawn below zero in one step (γ ≈ 0.5 for AB2 headroom)
         # This is the discrete analogue of the modified-Patankar idea from Burchard, Deleersnijder & Meister (2003), 
         #  specialised to a Liebig-limited uptake = unconditional positivity and exact conservation without an implicit solve.        
-        #γ = convert(FT, 0.5)
-        γ = one(FT)
+        γ = convert(FT, 1)
         
         ncp_max = γ / Δt * min(max(PO₄[i, j, k], zero(FT)),
                                max(NO₃[i, j, k], zero(FT)) / Rᴺ,
@@ -707,6 +688,23 @@ end
             min(ncp_local, ncp_max),
         )
     end
+end
+
+"""
+Warn if the carbon system solver returned a NaN pH, which then propagates to pCO₂ and the calcite
+saturation state, and also poisons the warm-start guess for the next solve. The reduction adds a
+host synchronization, so it is only as cheap as one pass over `ocean_pH`.
+"""
+function warn_if_carbon_system_failed(bgc, clock)
+    pH = interior(bgc.ocean_pH)
+    n_failed = count(isnan, pH)
+
+    if n_failed > 0
+        index = Tuple(findfirst(isnan, pH))
+        @warn "Carbon system solver returned NaN pH in $n_failed cells" iteration=clock.iteration time=clock.time first_failed_index=index maxlog=10
+    end
+
+    return nothing
 end
 
 """
@@ -773,6 +771,8 @@ Update BGC auxiliary fields
             solve_ocean_carbon_system!,
             kernel_args...,
         )
+
+        warn_if_carbon_system_failed(bgc, model.clock)
     end
     return nothing
 end
