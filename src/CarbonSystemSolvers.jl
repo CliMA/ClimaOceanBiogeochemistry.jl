@@ -521,6 +521,10 @@ solver that converges from any given initial value.
         #end
 
         Aᵀᵃᵇˢₘᵢₙ = min( abs(Aᵀᵣₐₜ), Aᵀᵃᵇˢₘᵢₙ)
+
+        # Stop once the relative change in H⁺ is below the tolerance (a warm start from the
+        # previous pH converges in a few iterations instead of running all Iᴴ⁺ₘₐₓ).
+        abs(H⁺ᶠᵃᶜᵗᵒʳ) < Sᵒᵖᵗˢ.Δₕ₊ && break
     end # end loop
 
     #Aᵀᵣₐₜ, ∂Aᵀᵣₐₜ∂H⁺ = ifelse(
