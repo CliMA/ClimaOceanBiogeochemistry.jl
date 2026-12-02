@@ -158,7 +158,7 @@ end
 end
 
 @inline function silicic_acid_constants(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params, ::YaoMillero1995)
-    return Fˢⁱᵗₖ₁(Θᴷ, Θᶜ, Sᵖ, 0.0, Cᶜᵒⁿˢᵗ, params.Pˢⁱᵗₖ₁, params.Pᵘˢ, params.Pᴴ²⁰ˢʷ)/H⁺ₛoverH⁺ₜ(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params.Pᶠᵀᴼᵀ, params.Pᴴᶠᵦ₁, params.Pᵘˢ, params.Pᴴ²⁰ˢʷ, params.Pˢᴼ⁴ᵀᴼᵀ, params.Pᴴˢᴼ⁴ₖ₁)
+    return Fˢⁱᵗₖ₁(Θᴷ, Θᶜ, Sᵖ, 0, Cᶜᵒⁿˢᵗ, params.Pˢⁱᵗₖ₁, params.Pᵘˢ, params.Pᴴ²⁰ˢʷ)/H⁺ₛoverH⁺ₜ(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params.Pᶠᵀᴼᵀ, params.Pᴴᶠᵦ₁, params.Pᵘˢ, params.Pᴴ²⁰ˢʷ, params.Pˢᴼ⁴ᵀᴼᵀ, params.Pᴴˢᴼ⁴ₖ₁)
 end
 
 @inline function fluoric_acid_constants(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params, ::DicksonRiley1979)
@@ -592,7 +592,7 @@ Note      : converted here from mol/kg-H2O to mol/kg-SW
                     k₀ + 
                     k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                     k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kc1_p0 + ln_kc1_pp) * H₂Oˢʷ(Sᵖ, params₂)
@@ -666,7 +666,7 @@ Note      : converted here from mol/kg-H2O to mol/kg-SW
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                    k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kc2_p0 + ln_kc2_pp) * H₂Oˢʷ(Sᵖ, params₂)
@@ -739,7 +739,7 @@ pH scale:   SWS
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                    k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kc1_p0 + ln_kc1_pp)
@@ -811,7 +811,7 @@ pH scale:   SWS
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                    k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
             )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kc2_p0 + ln_kc2_pp)
@@ -877,7 +877,7 @@ pH scale:   Total
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                    k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
             )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return 10^(log10_kc1_p0) * exp(ln_kc1_pp)
@@ -943,7 +943,7 @@ pH scale:   Total
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ) +
                    k₂*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
             )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return 10^(log10_kc2_p0) * exp(ln_kc2_pp)
@@ -1030,7 +1030,7 @@ pH scale  : total
                  +(
                    k₀ + 
                    k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ)
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kb_p0 + ln_kb_pp)
@@ -1095,7 +1095,7 @@ pH scale  : SWS
                 +(
                   k₀ + 
                   k₁*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kw_p0 + ln_kw_pp)
@@ -1162,7 +1162,7 @@ pH scale  : SWS
                  +(
                    k₀ + 
                    k₁*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kp1_p0 + ln_kp1_pp)
@@ -1229,7 +1229,7 @@ pH scale  : SWS
                  +(
                    k₀ + 
                    k₁*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
     
     return exp(ln_kp2_p0 + ln_kp2_pp)
@@ -1293,7 +1293,7 @@ pH scale  : SWS
                  +(
                    k₀ + 
                    k₁*Θᶜ
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
     
     return exp(ln_kp3_p0 + ln_kp3_pp)
@@ -1373,7 +1373,7 @@ Note      : converted here from mol/kg-H2O to mol/kg-sw
                 +(
                   k₀ + 
                   k₁*ΔSᵖ(Sᵖ, Cᶜᵒⁿˢᵗ)
-                )*(Δpᵦₐᵣ/2.)
+                )*(Δpᵦₐᵣ/2)
                 )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_ksi1_p0 + ln_kb_pp) * H₂Oˢʷ(Sᵖ, params₃)
@@ -1435,7 +1435,7 @@ Note      : the fits from Millero (1995) and Yao and Millero (1995)
                   )+(
                      k₀ +
                      k₁*Θᶜ
-                    )*(Δpᵦₐᵣ/2.)
+                    )*(Δpᵦₐᵣ/2)
                     )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_kh2s_p0 + ln_kh2s_pp)
@@ -1501,7 +1501,7 @@ pH scale  : SWS
                   )+(
                     k₀ +
                     k₁*Θᶜ
-                    )*(Δpᵦₐᵣ/2.)
+                    )*(Δpᵦₐᵣ/2)
                     )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_knh4_p0 + ln_knh4_pp)
@@ -1555,7 +1555,7 @@ Note      : converted here from mol/kg-H2O to mol/kg-SW
                   )+(
                    k₀ +
                    k₁*Θᶜ
-                   )*(Δpᵦₐᵣ/2.)
+                   )*(Δpᵦₐᵣ/2)
                    )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
     """                
     Final \beta_HF value
@@ -1614,7 +1614,7 @@ pH scale  : Total (according to Handbook, 2007
                   )+(
                     k₀ +
                     k₁*Θᶜ
-                    )*(Δpᵦₐᵣ/2.)
+                    )*(Δpᵦₐᵣ/2)
                     )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
         
     return exp(ln_khf_p0 + ln_khf_pp)
@@ -1692,7 +1692,7 @@ Note      : converted here from mol/kg-H2O to mol/kg-SW
                    )+(
                       k₀ +
                       k₁*Θᶜ
-                     )*(Δpᵦₐᵣ/2.)
+                     )*(Δpᵦₐᵣ/2)
                      )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return exp(ln_khso4_p0 + ln_khso4_pp) * H₂Oˢʷ(Sᵖ, params₃)
@@ -1760,7 +1760,7 @@ Units     : (mol/kg-SW)^2
                         )+(
                           k₀ +
                           k₁*Θᶜ
-                         )*(Δpᵦₐᵣ/2.)
+                         )*(Δpᵦₐᵣ/2)
                         )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return 10^(log10_kcalcite_p0) * exp(ln_kcalcite_pp)
@@ -1831,7 +1831,7 @@ Units     : (mol/kg-SW)^2
                          )+(
                            k₀ +
                            k₁*Θᶜ
-                           )*(Δpᵦₐᵣ/2.)
+                           )*(Δpᵦₐᵣ/2)
                            )*(Δpᵦₐᵣ/Rₜ(Θᴷ, Cᶜᵒⁿˢᵗ))
 
     return 10^(log10_karagonite_p0) * exp(ln_karagonite_pp)
@@ -1845,9 +1845,9 @@ Reference:  Munhoven
 pH scale:   all
 """
 @inline function H⁺ₛoverH⁺ₜ(Θᴷ::Real, Θᶜ::Real, Sᵖ::Real, Δpᵦₐᵣ::Real, Cᶜᵒⁿˢᵗ::CarbonCalculationConstants, params₁ = Pᶠᵀᴼᵀ, params₂ = Pᴴᶠᵦ₁, params₃ = Pᵘˢ, params₄ = Pᴴ²⁰ˢʷ, params₅ = Pˢᴼ⁴ᵀᴼᵀ, params₆ = Pᴴˢᴼ⁴ₖ₁)
-    return (1. +  
+    return (1 +  
             (Fᵀᴼᵀ(Sᵖ, params₁)*Fᴴᶠᵦ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₂, params₃, params₄))
-           /(1. + SO₄ᵀᴼᵀ(Sᵖ, params₅)/Fᴴˢᴼ⁴ₖ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₆, params₃, params₄))
+           /(1 + SO₄ᵀᴼᵀ(Sᵖ, params₅)/Fᴴˢᴼ⁴ₖ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₆, params₃, params₄))
           )
 end
 
@@ -1859,7 +1859,7 @@ Reference:  Munhoven
 pH scale:   N/A
 """
 @inline function H⁺ₜoverH⁺₃(Θᴷ::Real, Θᶜ::Real, Sᵖ::Real, Δpᵦₐᵣ::Real, Cᶜᵒⁿˢᵗ::CarbonCalculationConstants, params₁ = Pˢᴼ⁴ᵀᴼᵀ, params₂ = Pᴴˢᴼ⁴ₖ₁, params₃ = Pᵘˢ, params₄ = Pᴴ²⁰ˢʷ)
-    return 1. + SO₄ᵀᴼᵀ(Sᵖ, params₁)/Fᴴˢᴼ⁴ₖ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₂, params₃, params₄)
+    return 1 + SO₄ᵀᴼᵀ(Sᵖ, params₁)/Fᴴˢᴼ⁴ₖ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₂, params₃, params₄)
 end
 
 """
@@ -1869,7 +1869,7 @@ Return the ratio H_SWS/H_free as a function
 of salinity, `Sᵖ`.
 """
 @inline function H⁺ₛoverH⁺₃(Θᴷ::Real, Θᶜ::Real, Sᵖ::Real, Δpᵦₐᵣ::Real, Cᶜᵒⁿˢᵗ::CarbonCalculationConstants, params₁ = Pᶠᵀᴼᵀ, params₂ = Pᴴᶠᵦ₁, params₃ = Pᵘˢ, params₄ = Pᴴ²⁰ˢʷ, params₅ = Pˢᴼ⁴ᵀᴼᵀ, params₆ = Pᴴˢᴼ⁴ₖ₁)
-    return (1. + 
+    return (1 + 
             (Fᵀᴼᵀ(Sᵖ, params₁)*Fᴴᶠᵦ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₂, params₃, params₄)) +
             (SO₄ᵀᴼᵀ(Sᵖ, params₅)/Fᴴˢᴼ⁴ₖ₁(Θᴷ, Θᶜ, Sᵖ, Δpᵦₐᵣ, Cᶜᵒⁿˢᵗ, params₆, params₃, params₄))
         )

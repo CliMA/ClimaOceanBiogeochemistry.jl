@@ -8,6 +8,20 @@ using Oceananigans.Fields: Field
 const exchange_coefficient = 0.337 / 3.6e5 # cm hr⁻¹ / cmhr⁻¹_per_ms⁻¹
 
 """
+    schmidt_number_coefficients(FT)
+
+Wanninkhof (1992) Schmidt-number coefficients for CO₂ in seawater, built with float type `FT`.
+Built on the host and passed to the kernel (kernels must not construct structs via default arguments).
+"""
+schmidt_number_coefficients(FT) = CarbonCoefficientParameters(FT,
+                                                              a₀ = 2116.8,
+                                                              a₁ = 136.25,
+                                                              a₂ = 4.7353,
+                                                              a₃ = 9.2307e-2,
+                                                              a₄ = 7.555e-4,
+                                                              a₅ = 660.0)
+
+"""
     compute_CO₂_flux(
         grid,
         reference_density,
@@ -23,14 +37,8 @@ const exchange_coefficient = 0.337 / 3.6e5 # cm hr⁻¹ / cmhr⁻¹_per_ms⁻¹
         oceanic_CO₂_solubility,
         CO₂_flux,
         boundary_condition,
-        kˢᶜ = CarbonCoefficientParameters(
-            a₀ = 2116.8,
-            a₁ = 136.25,
-            a₂ = 4.7353,
-            a₃ = 9.2307e-2,
-            a₄ = 7.555e-4,
-            a₅ = 660.0,
-            )
+        kˢᶜ,
+        kʷ,
     )
 (1) Compute the Schmidt number for dissolved inorganic carbon (DIC) based on the temperature Θᶜ (in degrees Celsius).
 (2) Compute the wind speed at the ocean surface.
@@ -54,7 +62,8 @@ Arguments:
 - `oceanic_CO₂_solubility::Field{Center, Center, Nothing}`: The solubility of CO₂ in the ocean.
 - `CO₂_flux::Field{Center, Center, Nothing}`: The computed flux of CO₂ between the atmosphere and the ocean.
 - `boundary_condition::Field{Center, Center, Nothing}`: The boundary condition for the surface DIC flux.
-- `kˢᶜ::CarbonCoefficientParameters` (optional): The parameters for the Schmidt number calculation (default values provided).
+- `kˢᶜ::CarbonCoefficientParameters`: Schmidt-number coefficients (see `schmidt_number_coefficients`).
+- `kʷ`: Gas-exchange coefficient of the piston velocity, in the grid's float type.
 Notes:
 The convention is that a positive flux is upwards (outgassing), and a negative flux is downwards (uptake).
 """
@@ -74,14 +83,8 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
     oceanic_CO₂_solubility,
     CO₂_flux,
     boundary_condition,
-    kˢᶜ = CarbonCoefficientParameters(
-            a₀ = 2116.8,
-            a₁ = 136.25,
-            a₂ = 4.7353,
-            a₃ = 9.2307e-2,
-            a₄ = 7.555e-4,
-            a₅ = 660.0,
-        ),
+    kˢᶜ,
+    kʷ,
     )
 
     i, j = @index(Global, NTuple)
@@ -92,7 +95,7 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
     @inbounds begin
         schmidt_number_dic[i, j, 1] = ifelse(
             inactive,
-            zero(grid),
+            0,
             (kˢᶜ.a₀ - 
              kˢᶜ.a₁ * temperature[i, j, k] + 
              kˢᶜ.a₂ * temperature[i, j, k]^2 - 
@@ -104,7 +107,7 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
         # Compute wind speed at the ocean surface
         surface_wind_speed[i, j, 1] = ifelse(
             inactive,
-            zero(grid),
+            0,
             sqrt(u_wind_velocity[i, j, 1]^2 + 
                  v_wind_velocity[i, j, 1]^2
                 ),
@@ -113,8 +116,8 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
         # Compute the piston velocity for gas exchange at the ocean surface
         piston_velocity[i, j, 1] = ifelse(
             inactive,
-            zero(grid),
-            exchange_coefficient * 
+            0,
+            kʷ * 
                 surface_wind_speed[i, j, 1]^2 / 
                 sqrt(schmidt_number_dic[i, j, 1]),
         )
@@ -122,8 +125,8 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
         ## Finally, compute CO₂ flux (-ve for uptake, +ve for outgassing since convention is +ve upwards)
         CO₂_flux[i, j, 1] = ifelse(
             inactive,
-            zero(grid),
-	        -(one(grid) - sea_ice_concentration[i, j, 1]) * piston_velocity[i, j, 1] * (
+            0,
+	        -(1 - sea_ice_concentration[i, j, 1]) * piston_velocity[i, j, 1] * (
                          atmospheric_pCO₂[i,j,1] * atmospheric_CO₂_solubility[i, j, k] - 
                          ocean_pCO₂[i, j, k]     * oceanic_CO₂_solubility[i, j, k]
                       ) * reference_density, # Convert mol kg⁻¹ m s⁻¹ to mol m⁻² s⁻¹
@@ -132,7 +135,7 @@ The convention is that a positive flux is upwards (outgassing), and a negative f
         # Merge air-sea CO₂ flux into the existing surface DIC flux in-place.
         boundary_condition[i, j, 1] += ifelse(
             inactive | isnan(CO₂_flux[i, j, 1]),
-            zero(grid),
+            0,
             CO₂_flux[i, j, 1],
         )
     end
@@ -152,6 +155,7 @@ solubility/activity of CO₂ in seawater.
     oce  = simulation.model.interfaces.exchanger.ocean.state
     atm  = simulation.model.interfaces.exchanger.atmosphere.state 
     ice  = simulation.model.interfaces.exchanger.sea_ice.state
+    FT   = eltype(grid)
 
     kernel_args = (
         grid,
@@ -169,6 +173,8 @@ solubility/activity of CO₂ in seawater.
         bgc.oceanic_CO₂_solubility,
         bgc.CO₂_flux,
         ptr.DIC.boundary_conditions.top.condition,
+        schmidt_number_coefficients(FT),
+        convert(FT, exchange_coefficient),
     )
 
     launch!(grid.architecture, 

@@ -167,8 +167,8 @@ using ..CarbonSystemSolvers: CarbonCoefficientParameters,
             Aᵀ      :: Real = 2350.0e-6,
             Pᵀ      :: Real = 1.0e-6,
             Siᵀ     :: Real = 15.0e-6,
-            NH₄ᵀ    :: Real = 0.0,
-            H₂Sᵀ    :: Real = 0.0,
+            NH₄ᵀ    :: Real = 0,
+            H₂Sᵀ    :: Real = 0,
             params  :: CarbonSystemParameters = CarbonSystemParameters(),
             )
 
@@ -205,8 +205,8 @@ References:
         Aᵀ      :: Real = 2350.0e-6,
         Pᵀ      :: Real = 1.0e-6,
         Siᵀ     :: Real = 15.0e-6,
-        NH₄ᵀ    :: Real = 0.0,
-        H₂Sᵀ    :: Real = 0.0,
+        NH₄ᵀ    :: Real = 0, # integer defaults so they do not promote Float32 inputs
+        H₂Sᵀ    :: Real = 0,
         params  :: CarbonSystemParameters = CarbonSystemParameters(),
     )
 
@@ -300,7 +300,7 @@ solver that converges from any given initial value.
     # Initialize some variables
     #Iᴴ⁺                = 0
     Aᵀᵃᵇˢₘᵢₙ           = floatmax(typeof(Aᵀ))
-    H⁺ᶠᵃᶜᵗᵒʳ           = 1.0
+    H⁺ᶠᵃᶜᵗᵒʳ           = one(Aᵀ)
 
     # Get a better initial H+ guess or Calculate H⁺ from the given pH
     H⁺ᵢₙᵢ = ifelse(
@@ -572,16 +572,17 @@ Calculates the root for the 2nd order approximation of the
     )
     
     # Determine a good value for initial H⁺ concentration
+    FT = typeof(Hₘᵢₙ)
     H⁺ᵢₙᵢ = ifelse(
                 Aᶜ <= 0,
-                1e-3,
+                FT(1e-3),
                 ifelse(
                     Aᶜ >= (2*Cᵀ + Pᶜᵒᵉᶠᶠ.Cᴮᵀ),
-                    1e-10,
+                    FT(1e-10),
                     ifelse(
                         d > 0,
                         Hₘᵢₙ + sqrt(-(a₀ + Hₘᵢₙ*(a₁ + Hₘᵢₙ*(a₂ + Hₘᵢₙ)))/sqrt(d)),
-                        1e-7,
+                        FT(1e-7),
                     ),
                 ),
             )
@@ -1137,13 +1138,13 @@ after (Follows et al., 2006)
          HF(pH, Pᶜᵒᵉᶠᶠ)
 
 # Evaluate better guess of hydrogen ion conc
-    H⁺  = 0.5 * ( 
+    H⁺  = ( 
         ((Cᵀ/Aᶜ)-1) * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁ + 
         sqrt(
             (1-(Cᵀ/Aᶜ))^2 * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁^2 -
             4*Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁ * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₂ * (1-2*(Cᵀ/Aᶜ))
             ) 
-        )
+        ) / 2
 
     # Update pH (may want to iterate on this pH?)
     pH = -log10(H⁺)
@@ -1174,13 +1175,13 @@ after (Follows et al., 2006)
 
 # Evaluate better guess of hydrogen ion conc
 #  take account of fugacity in pco2atm in seawater?
-    H⁺  = 0.5 * (
+    H⁺  = (
                  ((Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₀ * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁ * pCO₂) / Aᶜ) + 
              sqrt(
                  ((Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₀ * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁ * pCO₂) / Aᶜ)^2 + 
               8 * (Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₀ * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₁ * Pᶜᵒᵉᶠᶠ.Cᵈⁱᶜₖ₂ * pCO₂) / Aᶜ 
                  )
-                )
+                ) / 2
 
     # Update pH (may want to iterate on this pH?)
     pH = -log10(H⁺)
@@ -1295,6 +1296,8 @@ adapt_structure(
 Solve for DIC given total Alkalinity and pCO₂
 """
 @inline function Fᵖᴴ⁽ᴬᵀ⁺ᵖᶜᵒ²⁾(Aᵀ::Real, pCO₂::Real, pH::Real, Pᶜᵒᵉᶠᶠ)
+    # Root-solver precision follows the inputs (Float32 stays Float32)
+    FT = typeof(float(Aᵀ))
     # Find the real roots of the polynomial using RootSolvers.jl 
     sol = find_zero(  x -> (
         x^3*(Aᵀ) +
@@ -1324,7 +1327,7 @@ Solve for DIC given total Alkalinity and pCO₂
              pCO₂
              ),        
         ),
-        NewtonsMethodAD{Float64}(10^-(pH)),
+        NewtonsMethodAD{FT}(10^-FT(pH)),
         #SecantMethod{Float64}(10^-(pH+0.1), 10^-(pH-0.1)),
         CompactSolution());
     
@@ -1332,7 +1335,7 @@ Solve for DIC given total Alkalinity and pCO₂
     H⁺ = ifelse(
         sol.converged == true, 
         sol.root, 
-        0,
+        zero(FT),
         #error("DirectCubicCarbonSolver did not converge"),
     ) 
     return -log10(H⁺)
@@ -1344,6 +1347,8 @@ end # end function
 Solve for ocean pCO₂ given total Alkalinity and DIC
 """
 @inline function Fᵖᴴ⁽ᴬᵀ⁺ᶜᵀ⁾(Aᵀ::Real, Cᵀ::Real, pH::Real, Pᶜᵒᵉᶠᶠ)
+    # Root-solver precision follows the inputs (Float32 stays Float32)
+    FT = typeof(float(Aᵀ))
     # Find the real roots of the polynomial using RootSolvers.jl
     sol = find_zero(  x -> (
         x^3*(Aᵀ) +
@@ -1390,13 +1395,13 @@ Solve for ocean pCO₂ given total Alkalinity and DIC
             )                       
         ),
         #SecantMethod{Float64}(10^-(pH+0.1), 10^-(pH-0.1)),
-        NewtonsMethodAD{Float64}(10^-(pH)),
+        NewtonsMethodAD{FT}(10^-FT(pH)),
         CompactSolution());
 
     H⁺ = ifelse(
         sol.converged, 
         sol.root, 
-        0,
+        zero(FT),
         #error("DirectCubicCarbonSolver did not converge"),
     ) 
     return -log10(H⁺)

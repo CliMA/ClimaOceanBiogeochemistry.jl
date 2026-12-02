@@ -925,10 +925,6 @@ coefficient. Ligand-complexed iron is protected from being scavenged.
        return (kˢᶜᵃᵛ * Feᶠʳᵉᵉ)
 end
 
-"""
-Add surface input of iron. This sould be a boundary condition, but for now we just add a constant source.
-"""
-@inline iron_sources() = 0.0
 
 """
 Tracer sources and sinks for dissolved inorganic carbon (DIC)
@@ -1099,8 +1095,7 @@ Tracer sources and sinks for dissolved iron (FeT)
                   dissolved_organic_phosphorus_remin(grid, γ, DOP) +
                   particulate_organic_phosphorus_remin(grid, Rᵣ, r, b, Wₛ, λ, z, fᵢ, POP) -
                   NCP
-                 ) +
-                 iron_sources() -
+                 ) -
                  iron_scavenging(kˢᶜᵃᵛ, Feₜ, Lᶠᵉ, β)
 end
 
