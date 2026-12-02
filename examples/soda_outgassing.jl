@@ -145,8 +145,7 @@ CO₂ that depends on temperature, etc.
 end
 
 # # Simulation of a soda outgassing CO₂ in the fridge
-model_open_in_the_fridge = NonhydrostaticModel(; 
-    grid,
+model_open_in_the_fridge = NonhydrostaticModel(grid;
     velocities = nothing,
     buoyancy   = nothing,
     closure    = nothing,
@@ -193,8 +192,7 @@ warming = Forcing(
      )
 
 # Build the second model for the soda on the counter
-model_open_on_the_counter = NonhydrostaticModel(; 
-    grid,
+model_open_on_the_counter = NonhydrostaticModel(grid;
     velocities = nothing,
     buoyancy   = nothing,
     closure    = nothing,

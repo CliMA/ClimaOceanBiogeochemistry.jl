@@ -1,7 +1,7 @@
 name = "ClimaOceanBiogeochemistry"
 uuid = "5cffcf50-4b89-4965-9f27-9db17d11d620"
 authors = ["Climate Modeling Alliance and contributors"]
-version = "0.1.0"
+version = "0.2.0"
 
 [deps]
 Adapt = "79e6a3ab-5dfb-504d-930d-738a2a938a0e"
@@ -15,7 +15,7 @@ Revise = "295af30f-e4ad-537b-8983-00126c2a3abe"
 RootSolvers = "7181ea78-2dcb-4de3-ab41-2b8ab5a31e74"
 
 [compat]
-Oceananigans = ">=0.90, 1"
+Oceananigans = "0.117.2, 0.118"
 RootSolvers = ">=0.3"
 
 [extras]

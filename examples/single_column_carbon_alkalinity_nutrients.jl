@@ -402,8 +402,7 @@ end
 # ## We put the pieces together
 # The important line here is `biogeochemistry = CarbonAlkalinityNutrients(; grid)`.
 # We adjust some of the parameters of the model to make the simulation more interesting.
-model = HydrostaticFreeSurfaceModel(; 
-    grid,
+model = HydrostaticFreeSurfaceModel(grid;
     biogeochemistry     = CarbonAlkalinityNutrients(; grid,
                             maximum_net_community_production_rate = 1/365.25day,
                             PAR_attenuation_scale = 100.,

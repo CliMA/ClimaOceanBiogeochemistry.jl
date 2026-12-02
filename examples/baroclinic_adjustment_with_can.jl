@@ -400,7 +400,7 @@ end
 # Regarding Coriolis, we use a beta-plane centered at 45° South.
 # We use the `SeawaterBuoyancy` model with a linear equation of state,
 # that depends on temperature and salinity
-model = HydrostaticFreeSurfaceModel(; grid,
+model = HydrostaticFreeSurfaceModel(grid;
             buoyancy = SeawaterBuoyancy(
                 equation_of_state=LinearEquationOfState(
                     thermal_expansion = 2e-4,
