@@ -33,7 +33,7 @@ vertical_diffusion = VerticalScalarDiffusivity(; κ)
 # The important line here is `biogeochemistry = NutrientsPlanktonBacteriaDetritus(grid)`.
 # We use all default parameters.
 
-model = HydrostaticFreeSurfaceModel(; grid,
+model = HydrostaticFreeSurfaceModel(grid;
                                     velocities = PrescribedVelocityFields(),
                                     biogeochemistry = NutrientsPlanktonBacteriaDetritus(grid),
                                     tracers = (:N, :P, :Z, :B, :D),
