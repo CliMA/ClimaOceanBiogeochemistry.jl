@@ -674,7 +674,7 @@ end
         # no element may be drawn below zero in one step (γ ≈ 0.5 for AB2 headroom)
         # This is the discrete analogue of the modified-Patankar idea from Burchard, Deleersnijder & Meister (2003), 
         #  specialised to a Liebig-limited uptake = unconditional positivity and exact conservation without an implicit solve.        
-        γ = convert(FT, 1)
+        γ = convert(FT, 0.5)
         
         ncp_max = γ / Δt * min(max(PO₄[i, j, k], zero(FT)),
                                max(NO₃[i, j, k], zero(FT)) / Rᴺ,
@@ -842,7 +842,7 @@ or  2) a first-order rate constant.
         POP = particulate_organic_phosphorus_concentration
 
         γ = ifelse(Rᵣ == one(FT), b * wₛ / (z + z₀), r)
-    return γ * POP
+    return γ * max(zero(FT), POP)
 #    return ifelse(Rᵣ == one(FT), max(zero(FT), b * wₛ / (z + z₀) * POP), max(zero(FT), r * POP))
 end
 
@@ -878,7 +878,7 @@ Default dissolution rate  values are slightly different from the paper, but cons
         max(zero(FT), ΩC⁺ * max(zero(FT), one(FT) - ΩC)^ΩC⁺ᵉˣᵖ),
         max(zero(FT), ΩC⁻ * max(zero(FT), one(FT) - ΩC)^ΩC⁻ᵉˣᵖ),
     )
-    return γ * PIC
+    return γ * max(zero(FT),PIC)
 #    return ifelse(
 #        ΩC > ΩCᵗʰʳᵉˢʰ,
 #        max(zero(FT), PIC * ΩC⁺ * max(zero(FT), one(FT) - ΩC)^ΩC⁺ᵉˣᵖ),
