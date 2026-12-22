@@ -5,7 +5,7 @@
 
 using ClimaOceanBiogeochemistry: CarbonAlkalinityNutrients
 using ClimaOceanBiogeochemistry.CarbonSystemSolvers.UniversalRobustCarbonSolver: UniversalRobustCarbonSystem
-using ClimaOceanBiogeochemistry.CarbonSystemSolvers: CarbonSystemParameters, CarbonSolverParameters, CarbonCoefficientParameters
+using ClimaOceanBiogeochemistry.CarbonSystemSolvers: CarbonCoefficientParameters
 
 using Oceananigans
 using Oceananigans.Units
@@ -402,8 +402,7 @@ end
 # ## We put the pieces together
 # The important line here is `biogeochemistry = CarbonAlkalinityNutrients(; grid)`.
 # We adjust some of the parameters of the model to make the simulation more interesting.
-model = HydrostaticFreeSurfaceModel(; 
-    grid,
+model = HydrostaticFreeSurfaceModel(grid;
     biogeochemistry     = CarbonAlkalinityNutrients(; grid,
                             maximum_net_community_production_rate = 1/365.25day,
                             PAR_attenuation_scale = 100.,
@@ -478,7 +477,7 @@ simulation = Simulation(
 wizard = TimeStepWizard(
     cfl=0.2, 
     max_change=1.1, 
-    max_Δt=60minutes
+    max_Δt=60minutes,
     )
 
 simulation.callbacks[:wizard] = Callback(
@@ -506,11 +505,11 @@ function progress(simulation)
     else
         @printf("Surface DIC tendency (x10⁻⁷ mol m⁻³ s⁻¹): %.12f\n", 
             ((simulation.model.tracers.DIC[1, 1, grid.Nz]-
-                DIC₀[1, 1, 1])/simulation.model.timestepper.previous_Δt
+                DIC₀[1, 1, 1])/simulation.Δt
                 ) * 1e7)
         @printf("Surface ALK tendency (x10⁻⁷ mol m⁻³ s⁻¹): %.12f\n", 
             ((simulation.model.tracers.ALK[1, 1, grid.Nz]-
-                ALK₀[1, 1, 1])/simulation.model.timestepper.previous_Δt
+                ALK₀[1, 1, 1])/simulation.Δt
                 ) * 1e7)
         @printf("Surface CO₂ flux (x10⁻⁷ mol m⁻³ s⁻¹): %.12f\n", 
             (simulation.model.tracers.DIC.boundary_conditions.top.condition[1,1]
@@ -518,7 +517,7 @@ function progress(simulation)
 
         ## update the anomaly fields
         DIC₀[1, 1, 1] = simulation.model.tracers.DIC[1, 1, Nz]
-        ALK₀[1, 1, 1] = simulation.model.tracers.ALK[1, 1, Nz]    
+        ALK₀[1, 1, 1] = simulation.model.tracers.ALK[1, 1, Nz]
     end
 end
 

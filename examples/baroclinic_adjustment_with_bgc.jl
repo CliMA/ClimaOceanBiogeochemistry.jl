@@ -40,8 +40,8 @@ grid = RectilinearGrid(size = (Nx, Ny, Nz),
 # We built a `HydrostaticFreeSurfaceModel` with an `ImplicitFreeSurface` solver.
 # Regarding Coriolis, we use a beta-plane centered at 45° South.
 
-model = HydrostaticFreeSurfaceModel(; grid,
-                                    biogeochemistry = NutrientsPlanktonBacteriaDetritus(; grid),
+model = HydrostaticFreeSurfaceModel(grid;
+                                    biogeochemistry = NutrientsPlanktonBacteriaDetritus(grid;),
                                     closure = CATKEVerticalDiffusivity(),
                                     coriolis = BetaPlane(latitude = -45),
                                     buoyancy = BuoyancyTracer(),

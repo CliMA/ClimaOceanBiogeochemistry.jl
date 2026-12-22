@@ -44,7 +44,7 @@ grid = RectilinearGrid(size = 64,
 Qᵇ(t) = ifelse(t < 4days, 1e-7, 0.0)
 b_bcs = FieldBoundaryConditions(top = FluxBoundaryCondition(Qᵇ))
 
-model = HydrostaticFreeSurfaceModel(; grid,
+model = HydrostaticFreeSurfaceModel(grid;
                                     biogeochemistry = SimplePlanktonGrowthDeath(),
                                     closure = CATKEVerticalDiffusivity(),
                                     tracers = (:b, :e),
